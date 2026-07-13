@@ -148,6 +148,35 @@ function handleKey(event) {
   }
 }
 
+function handleDirectionInput(newDirection) {
+  const opposite = {
+    UP: "DOWN",
+    DOWN: "UP",
+    LEFT: "RIGHT",
+    RIGHT: "LEFT",
+  }[direction];
+
+  if (newDirection !== opposite) {
+    nextDirection = newDirection;
+  }
+}
+
+// Touch / on-screen control wiring
+const controlButtons = document.querySelectorAll('.control-btn');
+controlButtons.forEach((btn) => {
+  const dir = btn.dataset.dir;
+  // pointerdown works for mouse and touch
+  btn.addEventListener('pointerdown', (e) => {
+    e.preventDefault();
+    handleDirectionInput(dir);
+  });
+  // also support click for browsers that map touch to click
+  btn.addEventListener('click', (e) => {
+    e.preventDefault();
+    handleDirectionInput(dir);
+  });
+});
+
 startButton.addEventListener("click", startGame);
 restartButton.addEventListener("click", startGame);
 document.addEventListener("keydown", handleKey);
