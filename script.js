@@ -3,9 +3,15 @@ const scoreEl = document.getElementById("score");
 const overlay = document.getElementById("overlay");
 const startButton = document.getElementById("startButton");
 const restartButton = document.getElementById("restartButton");
+const speedButtons = document.querySelectorAll(".speed-btn");
 
 const boardSize = 20;
 const cells = [];
+const speedOptions = {
+  slow: 160,
+  normal: 120,
+  fast: 80,
+};
 let snake = [];
 let direction = "RIGHT";
 let nextDirection = "RIGHT";
@@ -13,6 +19,7 @@ let food = { x: 10, y: 10 };
 let gameLoop;
 let score = 0;
 let gameOver = false;
+let currentSpeed = "normal";
 
 function createBoard() {
   board.innerHTML = "";
@@ -55,12 +62,50 @@ function draw() {
   cells[foodIndex].classList.add("food");
 }
 
+function updateSpeedButtons() {
+  speedButtons.forEach((button) => {
+    const isActive = button.dataset.speed === currentSpeed;
+    button.classList.toggle("active", isActive);
+  });
+}
+
+function setSpeed(speedKey) {
+  if (!speedOptions[speedKey]) return;
+
+  currentSpeed = speedKey;
+  updateSpeedButtons();
+
+  if (gameLoop && !gameOver) {
+    clearInterval(gameLoop);
+    gameLoop = setInterval(step, speedOptions[currentSpeed]);
+  }
+}
+
+function showOverlay(message, buttonText) {
+  overlay.hidden = false;
+  overlay.querySelector("h2").textContent = message;
+  startButton.textContent = buttonText;
+}
+
+function resetGameState() {
+  score = 0;
+  updateScore();
+  snake = [
+    { x: 10, y: 10 },
+    { x: 9, y: 10 },
+    { x: 8, y: 10 },
+  ];
+  direction = "RIGHT";
+  nextDirection = "RIGHT";
+  gameOver = false;
+  placeFood();
+  draw();
+}
+
 function endGame() {
   gameOver = true;
   clearInterval(gameLoop);
-  overlay.hidden = false;
-  overlay.querySelector("h2").textContent = `Game over! Score: ${score}`;
-  overlay.querySelector("button").textContent = "Play Again";
+  showOverlay(`Game over! Score: ${score}`, "Play Again");
 }
 
 function step() {
@@ -120,7 +165,7 @@ function startGame() {
   placeFood();
   draw();
   overlay.hidden = true;
-  gameLoop = setInterval(step, 120);
+  gameLoop = setInterval(step, speedOptions[currentSpeed]);
 }
 
 function handleKey(event) {
@@ -181,5 +226,11 @@ startButton.addEventListener("click", startGame);
 restartButton.addEventListener("click", startGame);
 document.addEventListener("keydown", handleKey);
 
+speedButtons.forEach((button) => {
+  button.addEventListener("click", () => setSpeed(button.dataset.speed));
+});
+
 createBoard();
-startGame();
+updateSpeedButtons();
+resetGameState();
+showOverlay("Press Start", "Start Game");

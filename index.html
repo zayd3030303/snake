@@ -15,6 +15,16 @@
           <span>Score: <strong id="score">0</strong></span>
           <button id="restartButton">Restart</button>
         </div>
+
+        <div class="speed-controls" aria-label="Snake speed">
+          <span class="speed-label">Speed</span>
+          <div class="speed-options">
+            <button type="button" class="speed-btn" data-speed="slow">Slow</button>
+            <button type="button" class="speed-btn active" data-speed="normal">Normal</button>
+            <button type="button" class="speed-btn" data-speed="fast">Fast</button>
+          </div>
+        </div>
+
         <div id="gameBoard" class="board"></div>
         <div id="touchControls" class="touch-controls" aria-hidden="false">
           <button class="control-btn" data-dir="UP" aria-label="Up">↑</button>
